@@ -1,19 +1,16 @@
 {
   "items": [
     {
-      "src": "/assets/casual color/casual-color (3).jpg",
-      "label": "Photography",
-      "alt": "Photography sample"
+      "src": "/assets/Drawing Port/drawing (10).png",
+      "label": "Drawings"
     },
     {
-      "src": "/assets/casual color/casual-color (12).JPG",
-      "label": "Photography",
-      "alt": "Photography sample"
+      "src": "/assets/b&w/b&w (3).jpg",
+      "label": "Black & White"
     },
     {
-      "src": "/assets/b&w/b&w (12).jpg",
-      "label": "Black & White",
-      "alt": "Black and white sample"
+      "src": "/assets/photoshoots/Couples Shoot/couples-shoot (13).JPG",
+      "label": "Couples Shoots"
     }
   ]
 }
