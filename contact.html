@@ -28,8 +28,8 @@
     <main>
       <section class="page-hero contact-hero">
         <p class="eyebrow">Contact</p>
-        <h1>Get in touch with Drew.</h1>
-        <p>
+        <h1 data-contact="hero_title">Get in touch with Drew.</h1>
+        <p data-contact="hero_intro">
           Reach out for art, photography, events, collaborations, or portfolio
           requests.
         </p>
@@ -40,7 +40,7 @@
           <article class="contact-card">
             <p class="section-kicker">Email</p>
             <h2>Email Drew</h2>
-            <a class="contact-link" href="mailto:drewdraws.official@gmail.com">
+            <a class="contact-link" data-contact-email href="mailto:drewdraws.official@gmail.com">
               drewdraws.official@gmail.com
             </a>
           </article>
@@ -48,18 +48,21 @@
           <article class="contact-card">
             <p class="section-kicker">Phone</p>
             <h2>Call or text</h2>
-            <a class="contact-link" href="tel:+19149185291">(914) 918 5291</a>
+            <a class="contact-link" data-contact-phone href="tel:+19149185291">(914) 918 5291</a>
           </article>
 
           <article class="contact-card resume-card">
             <p class="section-kicker">Resume</p>
             <h2>Resume</h2>
-            <p>
+            <p data-contact="resume_text">
               Drew's resume will be available here soon.
             </p>
-            <span class="button secondary disabled-button" aria-disabled="true">
+            <span class="button secondary disabled-button" data-resume-placeholder aria-disabled="true">
               Coming soon
             </span>
+            <a class="button secondary resume-link" data-resume-link href="" hidden>
+              View resume
+            </a>
           </article>
         </div>
       </section>
@@ -69,5 +72,52 @@
       <p>The Drew Gallery</p>
       <a href="portfolio.html">Browse portfolio</a>
     </footer>
+    <script>
+      function phoneHref(phone) {
+        return `tel:${phone.replace(/[^+\d]/g, '')}`;
+      }
+
+      async function loadContactContent() {
+        try {
+          const response = await fetch('content/contact.json', { cache: 'no-store' });
+          if (!response.ok) return;
+
+          const data = await response.json();
+          document.querySelectorAll('[data-contact]').forEach((element) => {
+            const key = element.getAttribute('data-contact');
+            if (data[key]) element.textContent = data[key];
+          });
+
+          const email = document.querySelector('[data-contact-email]');
+          if (email && data.email) {
+            email.textContent = data.email;
+            email.href = `mailto:${data.email}`;
+          }
+
+          const phone = document.querySelector('[data-contact-phone]');
+          if (phone && data.phone) {
+            phone.textContent = data.phone;
+            phone.href = phoneHref(data.phone);
+          }
+
+          const resumePlaceholder = document.querySelector('[data-resume-placeholder]');
+          const resumeLink = document.querySelector('[data-resume-link]');
+          if (resumePlaceholder && data.resume_button_label) {
+            resumePlaceholder.textContent = data.resume_button_label;
+          }
+
+          if (resumeLink && resumePlaceholder && data.resume_file) {
+            resumeLink.href = data.resume_file;
+            resumeLink.textContent = data.resume_button_label || 'View resume';
+            resumeLink.hidden = false;
+            resumePlaceholder.hidden = true;
+          }
+        } catch (error) {
+          return;
+        }
+      }
+
+      loadContactContent();
+    </script>
   </body>
 </html>

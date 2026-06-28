@@ -4,8 +4,8 @@ backend:
 
 local_backend: true
 
-media_folder: "assets/uploads"
-public_folder: "assets/uploads"
+media_folder: "assets"
+public_folder: "assets"
 
 collections:
   - name: "home"
@@ -22,9 +22,11 @@ collections:
             min: 3
             max: 3
             fields:
-              - label: "Image"
+              - label: "Choose Image"
                 name: "src"
                 widget: "image"
+                hint: "Pick an existing artwork from the media library, or upload a new image."
+                choose_url: false
               - label: "Label"
                 name: "label"
                 widget: "string"
@@ -32,3 +34,64 @@ collections:
                 name: "alt"
                 widget: "string"
                 required: false
+  - name: "pages"
+    label: "Pages"
+    files:
+      - name: "bio"
+        label: "Bio"
+        file: "content/bio.json"
+        format: "json"
+        fields:
+          - label: "Top Page Title"
+            name: "hero_title"
+            widget: "string"
+          - label: "Top Page Intro"
+            name: "hero_intro"
+            widget: "text"
+          - label: "Small Section Label"
+            name: "section_kicker"
+            widget: "string"
+          - label: "Bio Heading"
+            name: "heading"
+            widget: "string"
+          - label: "Bio Text"
+            name: "body"
+            widget: "text"
+          - label: "Bio Image"
+            name: "image"
+            widget: "image"
+            hint: "Pick an existing image from the media library, or upload a new one."
+            choose_url: false
+          - label: "Bio Image Alt Text"
+            name: "image_alt"
+            widget: "string"
+            required: false
+      - name: "contact"
+        label: "Contact and Resume"
+        file: "content/contact.json"
+        format: "json"
+        fields:
+          - label: "Top Page Title"
+            name: "hero_title"
+            widget: "string"
+          - label: "Top Page Intro"
+            name: "hero_intro"
+            widget: "text"
+          - label: "Email"
+            name: "email"
+            widget: "string"
+          - label: "Phone"
+            name: "phone"
+            widget: "string"
+          - label: "Resume Text"
+            name: "resume_text"
+            widget: "text"
+          - label: "Resume File"
+            name: "resume_file"
+            widget: "file"
+            required: false
+            hint: "Upload the resume here when it is ready."
+            choose_url: false
+          - label: "Resume Button Label"
+            name: "resume_button_label"
+            widget: "string"

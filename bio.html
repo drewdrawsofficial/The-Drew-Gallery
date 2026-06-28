@@ -25,22 +25,22 @@
     <main>
       <section class="page-hero">
         <p class="eyebrow">Bio</p>
-        <h1>About the artist.</h1>
-        <p>Artist bio coming soon.</p>
+        <h1 data-bio="hero_title">About the artist.</h1>
+        <p data-bio="hero_intro">Artist bio coming soon.</p>
       </section>
 
       <section class="bio-section" aria-labelledby="bio-heading">
         <div class="bio-copy">
-          <p class="section-kicker">The Drew Gallery</p>
-          <h2 id="bio-heading">Coming soon</h2>
+          <p class="section-kicker" data-bio="section_kicker">The Drew Gallery</p>
+          <h2 id="bio-heading" data-bio="heading">Coming soon</h2>
           <!-- #EDIT HERE FOR BIO -mv_edge -->
-          <p>
+          <p class="bio-body" data-bio="body">
             Add Drew's artist story, background, creative focus, experience, and any
             personal details for visitors here.
           </p>
         </div>
         <div class="bio-image">
-          <img src="assets/icon.jpg" alt="The Drew Gallery icon" />
+          <img data-bio-image src="assets/icon.jpg" alt="The Drew Gallery icon" />
         </div>
       </section>
     </main>
@@ -53,5 +53,29 @@
       </div>
     </footer>
 
+    <script>
+      async function loadBioContent() {
+        try {
+          const response = await fetch('content/bio.json', { cache: 'no-store' });
+          if (!response.ok) return;
+
+          const data = await response.json();
+          document.querySelectorAll('[data-bio]').forEach((element) => {
+            const key = element.getAttribute('data-bio');
+            if (data[key]) element.textContent = data[key];
+          });
+
+          const image = document.querySelector('[data-bio-image]');
+          if (image) {
+            if (data.image) image.src = data.image;
+            if (data.image_alt) image.alt = data.image_alt;
+          }
+        } catch (error) {
+          return;
+        }
+      }
+
+      loadBioContent();
+    </script>
   </body>
 </html>
