@@ -7,6 +7,12 @@
     <meta name="description" content="Artist bio for The Drew Gallery." />
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
     <link rel="stylesheet" href="styles.css" />
+    <script>
+      if (localStorage.getItem('drewGalleryTheme') === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+      }
+    </script>
+    <script src="theme-toggle.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -23,6 +29,7 @@
     </header>
 
     <main>
+<<<<<<< HEAD
       <section class="page-hero">
         <p class="eyebrow">Bio</p>
         <h1 data-bio="hero_title">About the artist.</h1>
@@ -41,6 +48,19 @@
         </div>
         <div class="bio-image">
           <img data-bio-image src="assets/icon.jpg" alt="The Drew Gallery icon" />
+=======
+      <section class="bio-section" aria-labelledby="bio-heading">
+        <div class="bio-copy">
+          <p class="section-kicker">The Drew Gallery</p>
+          <h2 id="bio-heading">Artist statement</h2>
+          <!-- #EDIT HERE FOR BIO -mv_edge -->
+          <p class="bio-body">
+            My work is an extension of my soul. I never really feel as if my voice is heard unless its in art form. Being one of the few art kids in the city of Mount Vernon i often felt alone. Art is its own language, not everyone speaks it but its never too late to learn. May it be a drawing, painting or photo it will always feel right if it authentically me. Nothing on this sight was made for the grade alone but for me to be able to speak with no words, but images.
+          </p>
+        </div>
+        <div class="bio-image">
+          <img src="assets/bio-artist.png" alt="Drew standing in front of a painted wall" />
+>>>>>>> 3f67eba19cccd77cc468f1caff5265d40ad0f8e6
         </div>
       </section>
     </main>
@@ -49,9 +69,9 @@
       <p>The Drew Gallery</p>
       <div class="footer-actions">
         <a href="contact.html">Contact Drew</a>
-        <a class="button secondary footer-button" href="/admin/">Admin</a>
       </div>
     </footer>
+<<<<<<< HEAD
 
     <script>
       async function loadBioContent() {
@@ -77,5 +97,7 @@
 
       loadBioContent();
     </script>
+=======
+>>>>>>> 3f67eba19cccd77cc468f1caff5265d40ad0f8e6
   </body>
 </html>
