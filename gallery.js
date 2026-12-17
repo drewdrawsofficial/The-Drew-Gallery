@@ -1,7 +1,7 @@
 // Public connection details only. Never paste a secret or service_role key.
 const galleryProject = {
-  url: "",
-  key: ""
+  url: "https://shdczmkphxkysmswhetk.supabase.co",
+  key: "sb_publishable_B5-6vjat-vsUteZ67ODMSg_yWk7n118"
 };
 
 const galleryCategories = {
