@@ -1,0 +1,15 @@
+---
+layout: null
+---
+{%- assign types = ".jpg,.jpeg,.png,.webp,.gif,.avif" | split: "," -%}
+{%- assign first = true -%}
+[
+{% for file in site.static_files reversed %}
+  {%- assign prefix = file.path | slice: 0, 18 -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if prefix == "/assets/portraits/" and types contains ext -%}
+    {% unless first %},{% endunless %}{{ file.path | jsonify }}
+    {%- assign first = false -%}
+  {%- endif -%}
+{% endfor %}
+]
