@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Studio | The Drew Gallery</title>
     <meta name="robots" content="noindex,nofollow" />
-    <link rel="stylesheet" href="studio.css" />
-    <script src="gallery.js" defer></script>
-    <script src="studio.js" defer></script>
+    <link rel="stylesheet" href="studio.css?v=categories2" />
+    <script src="gallery.js?v=categories2" defer></script>
+    <script src="studio.js?v=categories2" defer></script>
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
     <link rel="stylesheet" href="styles.css" />
     <script>
@@ -50,6 +50,10 @@
             <summary>Manage categories</summary>
             <ol id="sections"></ol>
             <button id="create" class="button secondary">New category</button>
+            <details hidden id="trash">
+              <summary>Deleted categories</summary>
+              <ul id="deleted"></ul>
+            </details>
           </details>
           <label>Portfolio section<select id="category"></select></label>
           <div class="row">

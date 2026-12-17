@@ -23,7 +23,7 @@ function askName(label, value, callback, isSection = true) {
     const name = input.value.trim();
     if (isSection && (!name || catalog.sections.some(s => s.name !== value &&
       s.name.toLowerCase() === name.toLowerCase()))) {
-      input.setCustomValidity('Choose a unique category name.');
+      input.setCustomValidity('Choose a name not used by an active or deleted category.');
       input.reportValidity();
       return;
     }
@@ -34,9 +34,17 @@ function askName(label, value, callback, isSection = true) {
   input.select();
 }
 
-function updateSections(sections, selected = category.value) {
+function activeSections() {
+  return catalog.sections.filter(section => !section.deleted);
+}
+
+function deletedSections() {
+  return catalog.sections.filter(section => section.deleted);
+}
+
+function updateSections(sections, selected = category.value, deleted = deletedSections()) {
   run(async () => {
-    catalog = await drewGallery.updateCatalog(catalog, sections);
+    catalog = await drewGallery.updateCatalog(catalog, [...sections, ...deleted]);
     renderSections(selected);
     if (!pending.size) await refresh();
     message('Categories saved.');
@@ -44,7 +52,24 @@ function updateSections(sections, selected = category.value) {
 }
 
 function renderSections(selected) {
-  const {sections} = catalog;
+  const sections = activeSections();
+  const deleted = deletedSections();
+  $('trash').hidden = !deleted.length;
+  $('deleted').replaceChildren();
+  for (const item of deleted) {
+    const row = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    const restore = document.createElement('button');
+    restore.textContent = 'Restore';
+    restore.onclick = () => {
+      const next = sections.slice();
+      next.splice(item.position, 0, { id: item.id, name: item.name });
+      updateSections(next, selected, deleted.filter(s => s.id !== item.id));
+    };
+    row.append(name, restore);
+    $('deleted').append(row);
+  }
   category.replaceChildren();
   $('sections').replaceChildren();
   sections.forEach(({id, name}, index) => {
@@ -56,7 +81,22 @@ function renderSections(selected) {
     rename.textContent = 'Rename';
     rename.onclick = () => askName('Category name', name, next =>
       updateSections(sections.map(item => item.id === id ? {id, name: next} : item)));
-    row.append(title, rename);
+    const remove = document.createElement('button');
+    remove.textContent = 'Delete';
+    remove.className = 'delete-section';
+    remove.disabled = sections.length === 1;
+    if (remove.disabled) remove.title = 'Keep at least one active category';
+    remove.onclick = () => {
+      if (pending.size && category.value === id) {
+        message('Publish or remove the pending photos before deleting this category.');
+        return;
+      }
+      if (!confirm('Delete "' + name + '" from the portfolio? Its artwork will be kept. You can restore it under Deleted categories.')) return;
+      const remaining = sections.filter(item => item.id !== id);
+      const next = category.value === id ? remaining[Math.min(index, remaining.length - 1)].id : category.value;
+      updateSections(remaining, next, [...deleted, {id, name, position: index, deleted: true}]);
+    };
+    row.append(title, rename, remove);
     for (const step of [-1, 1]) {
       const button = document.createElement('button');
       button.textContent = step < 0 ? '\u2191' : '\u2193';
@@ -79,7 +119,7 @@ function renderSections(selected) {
 
 $('create').onclick = () => askName('New category', '', name => {
   const id = 'album-' + crypto.randomUUID();
-  updateSections([...catalog.sections, {id, name}], id);
+  updateSections([...activeSections(), {id, name}], id);
 });
 
 function tile(src, container, label, action) {

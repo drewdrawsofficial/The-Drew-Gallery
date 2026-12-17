@@ -188,7 +188,7 @@ async function renderPortfolio() {
   const {sections} = await drewGallery.catalog();
   const grid = document.querySelector('.category-grid');
   const template = grid.querySelector('a').cloneNode(true);
-  const cards = await Promise.all(sections.map(async ({id, name}) => {
+  const cards = await Promise.all(sections.filter(item => !item.deleted).map(async ({id, name}) => {
     if (!Object.hasOwn(galleryCategories, id) && !/^album-[0-9a-f-]{36}$/.test(id)) return;
     const card = grid.querySelector('a[href="' + sectionURL(id) + '"]') || template.cloneNode(true);
     if (!Object.hasOwn(galleryCategories, id)) {
@@ -217,10 +217,15 @@ async function renderPortfolio() {
 async function renderSection(id) {
   const custom = !Object.hasOwn(galleryCategories, id);
   const grid = document.querySelector('.gallery-grid');
-  const catalog = drewGallery.catalog().catch(() => null);
-  if (!custom) loadPublishedPhotos(id).catch(console.warn);
-  const data = await catalog;
+  const data = await drewGallery.catalog().catch(() => null);
   const section = data?.sections.find(item => item.id === id);
+  if (section?.deleted) {
+    if (lightbox.classList.contains('open')) closeLightbox();
+    galleryImages.length = 0;
+    grid.textContent = 'This category is no longer available.';
+    return;
+  }
+  if (!custom) loadPublishedPhotos(id).catch(console.warn);
   if (!section || (custom && !/^album-[0-9a-f-]{36}$/.test(id))) {
     if (custom) grid.textContent = data ? 'Category not found.' : 'Gallery temporarily unavailable.';
     return;
