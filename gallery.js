@@ -192,15 +192,23 @@ async function renderPortfolio() {
     if (!Object.hasOwn(galleryCategories, id) && !/^album-[0-9a-f-]{36}$/.test(id)) return;
     const card = grid.querySelector('a[href="' + sectionURL(id) + '"]') || template.cloneNode(true);
     if (!Object.hasOwn(galleryCategories, id)) {
-      const photos = await drewGallery.collection(id, []).catch(() => []);
-      const cover = photos.find(photo => !photo.hidden);
-      if (!cover) return;
+      const photos = await drewGallery.collection(id, []).catch(() => null);
+      const cover = photos?.find(photo => !photo.hidden);
       card.href = sectionURL(id);
-      card.querySelector('img').src = cover.src;
+      const image = card.querySelector('img');
+      if (cover) {
+        image.src = cover.src;
+      } else {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'empty-cover';
+        placeholder.textContent = photos ? 'No artwork yet' : 'Preview unavailable';
+        image.replaceWith(placeholder);
+      }
       card.querySelector('p').remove();
     }
     card.querySelector('h3').textContent = name;
-    card.querySelector('img').alt = name + ' preview';
+    const preview = card.querySelector('img');
+    if (preview) preview.alt = name + ' preview';
     return card;
   }));
   grid.replaceChildren(...cards.filter(Boolean));

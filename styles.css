@@ -298,6 +298,14 @@ h3 {
   color: inherit;
 }
 
+.empty-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+  color: var(--muted);
+}
+
 .category-card img {
   aspect-ratio: 3 / 2;
 }
