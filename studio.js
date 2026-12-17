@@ -7,10 +7,85 @@ for (const [slug, name] of Object.entries(galleryCategories)) {
   category.add(new Option(name, slug));
 }
 
+let catalog;
+
+function askName(label, value, callback, isSection = true) {
+  const input = $('nameInput');
+  input.value = value;
+  input.required = isSection;
+  input.maxLength = isSection ? 48 : 90;
+  input.oninput = () => input.setCustomValidity('');
+  input.setCustomValidity('');
+  $('prompt').textContent = label;
+  $('cancel').onclick = () => $('naming').close();
+  $('nameForm').onsubmit = event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (isSection && (!name || catalog.sections.some(s => s.name !== value &&
+      s.name.toLowerCase() === name.toLowerCase()))) {
+      input.setCustomValidity('Choose a unique category name.');
+      input.reportValidity();
+      return;
+    }
+    $('naming').close();
+    if (name !== value) callback(name);
+  };
+  $('naming').showModal();
+  input.select();
+}
+
+function updateSections(sections, selected = category.value) {
+  run(async () => {
+    catalog = await drewGallery.updateCatalog(catalog, sections);
+    renderSections(selected);
+    if (!pending.size) await refresh();
+    message('Categories saved.');
+  });
+}
+
+function renderSections(selected) {
+  const {sections} = catalog;
+  category.replaceChildren();
+  $('sections').replaceChildren();
+  sections.forEach(({id, name}, index) => {
+    category.add(new Option(name, id));
+    const row = document.createElement('li');
+    const title = document.createElement('span');
+    title.textContent = name;
+    const rename = document.createElement('button');
+    rename.textContent = 'Rename';
+    rename.onclick = () => askName('Category name', name, next =>
+      updateSections(sections.map(item => item.id === id ? {id, name: next} : item)));
+    row.append(title, rename);
+    for (const step of [-1, 1]) {
+      const button = document.createElement('button');
+      button.textContent = step < 0 ? '\u2191' : '\u2193';
+      button.title = 'Move ' + name + (step < 0 ? ' up' : ' down');
+      button.setAttribute('aria-label', button.title);
+      const target = index + step;
+      button.disabled = !sections[target];
+      button.onclick = () => {
+        const next = sections.slice();
+        [next[index], next[target]] = [next[target], next[index]];
+        updateSections(next);
+      };
+      row.append(button);
+    }
+    $('sections').append(row);
+  });
+  if (sections.some(item => item.id === selected)) category.value = selected;
+  $('manage').hidden = false;
+}
+
+$('create').onclick = () => askName('New category', '', name => {
+  const id = 'album-' + crypto.randomUUID();
+  updateSections([...catalog.sections, {id, name}], id);
+});
+
 function tile(src, container, label, action) {
   const card = document.createElement('div');
   const image = new Image();
-  image.alt = galleryCategories[category.value];
+  image.alt = category.selectedOptions[0].text;
   image.src = src;
   const button = document.createElement('button');
   button.textContent = label;
@@ -25,7 +100,7 @@ function discard(card) {
   pending.delete(card);
   card.remove();
   $('publish').disabled = !pending.size;
-  category.disabled = !!pending.size;
+  $('create').disabled = category.disabled = !!pending.size;
 }
 
 async function run(task) {
@@ -45,16 +120,20 @@ async function run(task) {
 }
 
 async function refresh() {
-  $('view').href = category.value + '.html';
+  $('view').href = sectionURL(category.value);
   const grid = $('published');
   grid.replaceChildren();
+  let originals = [];
+  if (Object.hasOwn(galleryCategories, category.value)) {
   const page = await fetch($('view').href, { cache: 'no-cache' });
   if (!page.ok) throw Error('Could not load gallery.');
   const doc = new DOMParser().parseFromString(await page.text(), 'text/html');
-  const originals = await originalsFor(category.value, doc);
+  originals = await originalsFor(category.value, doc);
+  }
   const photos = await drewGallery.collection(category.value, originals);
-  const save = updated => run(async () => {
-    await drewGallery.save(category.value, updated);
+  if (!photos.length) grid.textContent = 'No artwork yet.';
+  const save = (updated, titles = false) => run(async () => {
+    await drewGallery.save(category.value, updated, titles);
     await refresh();
   });
   photos.forEach((photo, index) => {
@@ -86,6 +165,15 @@ async function refresh() {
       if (delta < 0) actions.prepend(move);
       else actions.append(move);
     }
+    if (catalog) {
+      const rename = document.createElement('button');
+      rename.className = 'rename';
+      rename.textContent = photo.title || 'Add title';
+      rename.title = 'Rename artwork';
+      rename.onclick = () => askName('Artwork title', photo.title, title =>
+        save(photos.map(item => item === photo ? {...item, title} : item), true), false);
+      card.append(rename);
+    }
     card.append(actions);
   });
 }
@@ -100,6 +188,9 @@ $('login').onsubmit = event => {
     }
     $('login').hidden = true;
     $('editor').hidden = false;
+    catalog = await drewGallery.catalog().catch(() => null);
+    if (catalog) renderSections(category.value);
+    else message('Category management unavailable.');
     await refresh();
   });
 };
@@ -149,7 +240,7 @@ const queueFiles = files => run(async () => {
       const blob = await resize(file);
       tile(URL.createObjectURL(blob), $('pending'), 'Remove', discard);
       pending.set($('pending').lastElementChild, blob);
-      category.disabled = true;
+      $('create').disabled = category.disabled = true;
       $('publish').disabled = false;
     } catch (error) {
       errors.push(file.name + ': ' + error.message);
@@ -168,7 +259,7 @@ $('publish').onclick = () => run(async () => {
       discard(card);
       count++;
     }
-    message('Published to ' + galleryCategories[category.value] + '.');
+    message('Published to ' + category.selectedOptions[0].text + '.');
   } finally {
     await refresh();
   }

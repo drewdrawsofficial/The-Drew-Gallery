@@ -35,3 +35,17 @@
 #studio [hidden] { display: none; }
 #studio #status { overflow-wrap: anywhere; }
 #studio .picker { min-width: 155px; }
+
+#manage { margin-top: 24px; border-block: 1px solid var(--line); padding: 16px 0; }
+#manage summary { cursor: pointer; font-weight: bold; }
+#sections { padding: 0; list-style: none; }
+#sections li { display: grid; grid-template-columns: 1fr auto 42px 42px; align-items: center; border-top: 1px solid var(--line); }
+#sections span, #published .rename { overflow-wrap: anywhere; }
+#sections button { border: none; background: none; min-height: 44px; }
+#sections button[title] { font-size: 1.3rem; }
+#sections button:not(:disabled):hover { text-decoration: underline; }
+#studio #published .rename { width: 100%; }
+#studio #naming { width: min(410px,92%); padding: 22px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--paper); }
+#naming::backdrop { background: #0008; }
+#studio #naming label { margin-top: 0; }
+#studio .thumbs > div { min-width: 0; }

@@ -826,3 +826,16 @@ html.dark-mode .theme-toggle {
     right: 8px;
   }
 }
+
+.category-card h3, .category-page-hero h1, .section-heading h2 { overflow-wrap: anywhere; }
+.art-title {
+  position: absolute;
+  bottom: 12px;
+  color: white;
+  background: #111c;
+  padding: 5px 12px;
+  max-width: 85%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.art-title:empty { display: none; }

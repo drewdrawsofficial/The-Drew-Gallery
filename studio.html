@@ -46,6 +46,11 @@
           <button id="logout" class="button secondary">Sign out</button>
         </div>
         <fieldset>
+          <details hidden id="manage">
+            <summary>Manage categories</summary>
+            <ol id="sections"></ol>
+            <button id="create" class="button secondary">New category</button>
+          </details>
           <label>Portfolio section<select id="category"></select></label>
           <div class="row">
             <label class="picker">Drop or choose photos
@@ -61,6 +66,15 @@
           <div class="thumbs" id="published"></div>
         </fieldset>
       </section>
+    <dialog id="naming">
+      <form method="dialog" id="nameForm">
+        <label><span id="prompt"></span><input id="nameInput" autocomplete="off"></label>
+        <div class="row">
+          <button type="button" class="button secondary" id="cancel">Cancel</button>
+          <button class="button primary">Save</button>
+        </div>
+      </form>
+    </dialog>
     </main>
     <footer class="site-footer"><p>The Drew Gallery</p><a href="bio.html">Back to Bio</a></footer>
   </body>

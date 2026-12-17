@@ -26,6 +26,7 @@ const drewGallery = (() => {
   async function request(path, body, method = 'POST') {
     const headers = { apikey: key, 'Content-Type': body instanceof Blob ? body.type : 'application/json' };
     if (path === '/rest/v1/gallery_layouts') headers.Prefer = 'resolution=merge-duplicates,return=minimal';
+    if (method === 'PATCH') headers.Prefer = 'return=representation';
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(url + path, {
       method, headers, body: body instanceof Blob ? body : JSON.stringify(body),
@@ -78,6 +79,19 @@ const drewGallery = (() => {
     }
   }
 
+  const catalogPath = '/rest/v1/gallery_catalog?id=eq.1';
+  async function catalog() {
+    const [row] = await request(catalogPath, undefined, 'GET');
+    if (!row) throw Error('Category setup incomplete.');
+    return row;
+  }
+  async function updateCatalog(current, sections) {
+    const [saved] = await request(catalogPath + '&revision=eq.' + current.revision,
+      { sections, revision: current.revision + 1 }, 'PATCH');
+    if (!saved) throw Error('Another editor changed the categories. Reload Studio and try again.');
+    return saved;
+  }
+
   const layouts = '/rest/v1/gallery_layouts';
   async function collection(category, originals) {
     const [uploads, rows] = await Promise.all([
@@ -88,13 +102,17 @@ const drewGallery = (() => {
     const byPath = new Map(all.map(item => [item.path, item]));
     const ordered = layout.sequence.map(key => byPath.get(key)).filter(Boolean);
     const photos = [...all.filter(item => !layout.sequence.includes(item.path)), ...ordered];
-    for (const photo of photos) photo.hidden = layout.hidden.includes(photo.path);
+    for (const photo of photos) {
+      photo.hidden = layout.hidden.includes(photo.path);
+      photo.title = layout.titles?.[photo.path] || '';
+    }
     return photos;
   }
 
   return {
-    collection,
-    save: (category, photos) => request(layouts, {
+    catalog, updateCatalog, collection,
+    save: (category, photos, includeTitles = false) => request(layouts, {
+      ...(includeTitles ? {titles: Object.fromEntries(photos.filter(p => p.title).map(p => [p.path, p.title]))} : {}),
       category, sequence: photos.map(p => p.path), hidden: photos.filter(p => p.hidden).map(p => p.path)
     }),
     configured, signIn, signOut, list,
@@ -140,7 +158,7 @@ async function loadPublishedPhotos(category) {
     const card = image.closest('.gallery-card') || document.createElement('article');
     if (!photo.image) {
       card.className = 'art-card gallery-card';
-      image.alt = galleryCategories[category] + ' portfolio image';
+      image.alt = (galleryCategories[category] || document.querySelector('h1').textContent) + ' portfolio image';
       image.loading = 'lazy';
       image.draggable = false;
       image.src = photo.src;
@@ -148,16 +166,68 @@ async function loadPublishedPhotos(category) {
       image.addEventListener('contextmenu', event => event.preventDefault());
       card.append(image);
     }
+    image.dataset.title = photo.title || '';
+    if (photo.title) image.alt = photo.title;
     images.push(image);
     cards.push(card);
   }
   galleryImages.splice(0, galleryImages.length, ...images);
   grid.replaceChildren(...cards);
+  if (!images.length) grid.textContent = 'No artwork yet.';
   if (lightbox.classList.contains('open')) {
     activeIndex = images.indexOf(current);
     if (activeIndex < 0) closeLightbox();
   }
 }
 
+function sectionURL(id) {
+  return Object.hasOwn(galleryCategories, id) ? id + '.html' : 'category.html?id=' + encodeURIComponent(id);
+}
+
+async function renderPortfolio() {
+  const {sections} = await drewGallery.catalog();
+  const grid = document.querySelector('.category-grid');
+  const template = grid.querySelector('a').cloneNode(true);
+  const cards = await Promise.all(sections.map(async ({id, name}) => {
+    if (!Object.hasOwn(galleryCategories, id) && !/^album-[0-9a-f-]{36}$/.test(id)) return;
+    const card = grid.querySelector('a[href="' + sectionURL(id) + '"]') || template.cloneNode(true);
+    if (!Object.hasOwn(galleryCategories, id)) {
+      const photos = await drewGallery.collection(id, []).catch(() => []);
+      const cover = photos.find(photo => !photo.hidden);
+      if (!cover) return;
+      card.href = sectionURL(id);
+      card.querySelector('img').src = cover.src;
+      card.querySelector('p').remove();
+    }
+    card.querySelector('h3').textContent = name;
+    card.querySelector('img').alt = name + ' preview';
+    return card;
+  }));
+  grid.replaceChildren(...cards.filter(Boolean));
+}
+
+async function renderSection(id) {
+  const custom = !Object.hasOwn(galleryCategories, id);
+  const grid = document.querySelector('.gallery-grid');
+  const catalog = drewGallery.catalog().catch(() => null);
+  if (!custom) loadPublishedPhotos(id).catch(console.warn);
+  const data = await catalog;
+  const section = data?.sections.find(item => item.id === id);
+  if (!section || (custom && !/^album-[0-9a-f-]{36}$/.test(id))) {
+    if (custom) grid.textContent = data ? 'Category not found.' : 'Gallery temporarily unavailable.';
+    return;
+  }
+  document.title = section.name + ' | The Drew Gallery';
+  document.querySelectorAll('.category-page-hero .eyebrow, .category-page-hero h1, .section-heading h2')
+    .forEach(el => el.textContent = section.name);
+  if (custom) {
+    await loadPublishedPhotos(id);
+  }
+}
+
 const sectionSlug = document.currentScript.dataset.category;
-if (sectionSlug) loadPublishedPhotos(sectionSlug).catch(console.warn);
+if (sectionSlug) {
+  renderSection(sectionSlug === 'custom' ? new URLSearchParams(location.search).get('id') : sectionSlug);
+} else if (document.querySelector('.category-grid')) {
+  renderPortfolio().catch(console.warn);
+}
