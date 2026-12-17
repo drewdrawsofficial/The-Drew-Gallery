@@ -13,6 +13,7 @@
       }
     </script>
     <script src="theme-toggle.js" defer></script>
+    <script src="gallery.js" defer data-category="events-marketing"></script>
   </head>
   <body class="lightbox-enabled">
     <header class="site-header">
@@ -139,8 +140,8 @@
         lightboxImage.src = '';
       }
 
-      galleryImages.forEach((image, index) => {
-        image.addEventListener('click', () => openLightbox(index));
+      galleryImages.forEach((image) => {
+        image.addEventListener('click', () => openLightbox(galleryImages.indexOf(image)));
         image.addEventListener('contextmenu', (event) => event.preventDefault());
         image.addEventListener('dragstart', (event) => event.preventDefault());
       });

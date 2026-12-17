@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Studio | The Drew Gallery</title>
     <meta name="robots" content="noindex,nofollow" />
+    <link rel="stylesheet" href="studio.css" />
+    <script src="gallery.js" defer></script>
+    <script src="studio.js" defer></script>
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
     <link rel="stylesheet" href="styles.css" />
     <script>
@@ -13,13 +16,6 @@
       }
     </script>
     <script src="theme-toggle.js" defer></script>
-    <style>
-      .studio { width: min(960px,90%); margin: 64px auto; min-height: 55vh; }
-      .studio h1 { font-size: 3rem; margin: 12px 0; letter-spacing: 0; }
-      .studio nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 0 28px; margin: 40px 0; }
-      .studio nav a { display: flex; justify-content: space-between; padding: 22px 0; border-top: 1px solid var(--line); font-weight: bold; }
-      .studio nav span, .studio nav a:hover { color: var(--clay); }
-    </style>
   </head>
   <body>
     <header class="site-header">
@@ -35,14 +31,36 @@
       </nav>
     </header>
 
-
-    <main class="studio">
-      <p class="section-kicker">Artist studio</p>
-      <h1>Upload artwork</h1>
-      <p>Publishing requires GitHub write access to The Drew Gallery.</p>
-      <nav aria-label="Upload to GitHub">
-        <a href="https://github.com/drewdrawsofficial/The-Drew-Gallery/upload/main/assets/portraits">Portraits <span aria-hidden="true">&#8599;</span></a>
-      </nav>
+    <main id="studio">
+      <form id="login" method="post">
+        <p class="section-kicker">The Drew Gallery</p>
+        <h1>Artist studio</h1>
+        <label>Email<input type="email" id="email" autocomplete="username" required></label>
+        <label>Password<input type="password" id="password" autocomplete="current-password" required></label>
+        <button class="button primary" id="submit" disabled>Sign in</button>
+      </form>
+      <p role="status" id="status"></p>
+      <section hidden id="editor">
+        <div class="row">
+          <h1>Artist studio</h1>
+          <button id="logout" class="button secondary">Sign out</button>
+        </div>
+        <fieldset>
+          <label>Portfolio section<select id="category"></select></label>
+          <div class="row">
+            <label class="picker">Drop or choose photos
+              <input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            </label>
+            <button class="button primary" id="publish" disabled>Publish</button>
+          </div>
+          <div class="thumbs" id="pending"></div>
+          <div class="row">
+            <h2>Gallery</h2>
+            <a id="view" target="_blank" rel="noopener">View gallery &nearr;</a>
+          </div>
+          <div class="thumbs" id="published"></div>
+        </fieldset>
+      </section>
     </main>
     <footer class="site-footer"><p>The Drew Gallery</p><a href="bio.html">Back to Bio</a></footer>
   </body>

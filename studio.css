@@ -1,0 +1,37 @@
+#studio { width: min(960px, 90%); margin: 64px auto; min-height: 55vh; }
+#studio h1 { font-size: 3rem; margin: 0; letter-spacing: 0; }
+#studio h2 { font-size: 1.75rem; letter-spacing: 0; }
+#login, #status { max-width: 400px; margin: auto; }
+#studio #status { text-align: center; color: var(--ink); margin-bottom: 20px; }
+#studio fieldset { padding: 0; margin: 0; border: none; min-width: 0; }
+#studio label { display: block; margin: 22px 0; font-weight: 600; }
+#studio input, #studio select, #studio button { font: inherit; color: inherit; cursor: pointer; }
+#studio input, #studio select, #studio .picker {
+  display: block; width: 100%; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 6px; padding: 14px; margin-top: 8px; font-size: 1rem;
+}
+#studio input { cursor: text; }
+#studio .button.primary { color: var(--paper); }
+#studio .secondary { background: transparent; }
+#studio button:disabled { opacity: .5; cursor: default; }
+#studio .picker { position: relative; flex: 1; margin: 0; border: 1px dashed var(--muted); text-align: center; }
+#studio .picker:focus-within { outline: 2px solid var(--clay); }
+#studio .picker input { position: absolute; inset: 0; margin: 0; height: 100%; cursor: pointer; opacity: 0; }
+#studio .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+#studio .row a { text-decoration: underline; }
+#studio .thumbs { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(42%,155px),1fr)); gap: 16px; margin: 24px 0; }
+#studio .thumbs img { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--line); border-radius: 5px; }
+#studio .thumbs button { background: none; border: none; padding: 10px; width: 100%; text-decoration: underline; }
+@media (max-width: 580px) {
+  #studio { margin: 36px auto; }
+  #studio h1 { font-size: 2rem; }
+  #studio h2 { font-size: 1.35rem; }
+}
+
+#published > div > div { display: flex; align-items: center; }
+#studio #published button { flex: 1; padding: 10px 2px; width: auto; }
+#studio #published button[title] { font-size: 1.3rem; text-decoration: none; }
+#published .muted img { opacity: .35; }
+#studio [hidden] { display: none; }
+#studio #status { overflow-wrap: anywhere; }
+#studio .picker { min-width: 155px; }
