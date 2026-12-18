@@ -29,7 +29,7 @@ const drewGallery = (() => {
     if (method === 'PATCH') headers.Prefer = 'return=representation';
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(url + path, {
-      method, headers, body: body instanceof Blob ? body : JSON.stringify(body),
+      method, headers, cache: 'no-store', body: body instanceof Blob ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(60000)
     });
     if (!response.ok) {
@@ -141,7 +141,7 @@ async function originalsFor(category, root) {
 }
 
 // Keep the hand-curated HTML when the backend is unavailable.
-async function loadPublishedPhotos(category) {
+async function loadPublishedPhotos(category, sections) {
   const grid = document.querySelector('.gallery-grid');
   const originals = await originalsFor(category, document);
   let photos = originals;
@@ -149,6 +149,7 @@ async function loadPublishedPhotos(category) {
     try { photos = await drewGallery.collection(category, originals); }
     catch (error) { console.warn('Studio unavailable', error); }
   }
+  if (sections) photos = publishedCollection(photos, category, sections);
   const current = galleryImages[activeIndex];
   const cards = [];
   const images = [];
@@ -184,16 +185,41 @@ function sectionURL(id) {
   return Object.hasOwn(galleryCategories, id) ? id + '.html' : 'category.html?id=' + encodeURIComponent(id);
 }
 
+// Catalog metadata references stable asset paths. Moving a photo never copies its file.
+function sourceFor(path) {
+  if (typeof path !== 'string' || path.includes('..') || path.includes('\\')) return '';
+  if (path.startsWith('assets/')) return path.split('/').map(encodeURIComponent).join('/');
+  if (!/^[a-z0-9-]+\/[a-z0-9-]+\.(webp|jpg)$/.test(path)) return '';
+  return galleryProject.url + '/storage/v1/object/public/drew-gallery/' + path;
+}
+
+function publishedCollection(photos, id, sections) {
+  const section = sections.find(s => s.id === id);
+  if (!section?.items) return photos;
+  const byPath = new Map(photos.map(p => [p.path, p]));
+  const assigned = new Set(sections.flatMap(s => (s.items || []).map(item => item.path)));
+  const existing = section.items.flatMap(item => {
+    const src = sourceFor(item.path);
+    if (!src || item.deleted || item.removed) return [];
+    return [{...(byPath.get(item.path) || {src}), ...item, src}];
+  });
+  return [...photos.filter(p => !assigned.has(p.path)), ...existing];
+}
+
 async function renderPortfolio() {
   const {sections} = await drewGallery.catalog();
   const grid = document.querySelector('.category-grid');
   const template = grid.querySelector('a').cloneNode(true);
-  const cards = await Promise.all(sections.filter(item => !item.deleted).map(async ({id, name}) => {
+  const cards = await Promise.all(sections.filter(item => !item.deleted).map(async ({id, name, cover, items}) => {
     if (!Object.hasOwn(galleryCategories, id) && !/^album-[0-9a-f-]{36}$/.test(id)) return;
     const card = grid.querySelector('a[href="' + sectionURL(id) + '"]') || template.cloneNode(true);
-    if (!Object.hasOwn(galleryCategories, id)) {
-      const photos = await drewGallery.collection(id, []).catch(() => null);
-      const cover = photos?.find(photo => !photo.hidden);
+    const custom = !Object.hasOwn(galleryCategories, id);
+    const available = items?.filter(p => !p.hidden && !p.deleted && !p.removed);
+    const chosen = available?.find(p => p.path === cover);
+    const original = decodeURIComponent(card.querySelector('img').getAttribute('src'));
+    if (custom || items) {
+      const photos = available ? available.map(item => ({src: sourceFor(item.path),path:item.path})) : await drewGallery.collection(id, []).catch(() => null);
+      const cover = (chosen && {src:sourceFor(chosen.path)}) || (!custom && photos?.find(p=>p.path===original)) || photos?.find(photo => !photo.hidden && photo.src);
       card.href = sectionURL(id);
       const image = card.querySelector('img');
       if (cover) {
@@ -204,7 +230,7 @@ async function renderPortfolio() {
         placeholder.textContent = photos ? 'No artwork yet' : 'Preview unavailable';
         image.replaceWith(placeholder);
       }
-      card.querySelector('p').remove();
+      if (custom) card.querySelector('p').remove();
     }
     card.querySelector('h3').textContent = name;
     const preview = card.querySelector('img');
@@ -225,7 +251,7 @@ async function renderSection(id) {
     grid.textContent = 'This category is no longer available.';
     return;
   }
-  if (!custom) loadPublishedPhotos(id).catch(console.warn);
+  if (!custom) loadPublishedPhotos(id,data?.sections).catch(console.warn);
   if (!section || (custom && !/^album-[0-9a-f-]{36}$/.test(id))) {
     if (custom) grid.textContent = data ? 'Category not found.' : 'Gallery temporarily unavailable.';
     return;
@@ -234,7 +260,7 @@ async function renderSection(id) {
   document.querySelectorAll('.category-page-hero .eyebrow, .category-page-hero h1, .section-heading h2')
     .forEach(el => el.textContent = section.name);
   if (custom) {
-    await loadPublishedPhotos(id);
+    await loadPublishedPhotos(id,data.sections);
   }
 }
 
@@ -244,3 +270,28 @@ if (sectionSlug) {
 } else if (document.querySelector('.category-grid')) {
   renderPortfolio().catch(console.warn);
 }
+
+async function renderFeatured() {
+  const {sections} = await drewGallery.catalog();
+  if (!sections.some(s => s.items)) return;
+  const featured = sections.filter(s => !s.deleted).flatMap(s => (s.items || [])
+    .filter(p => p.star && !p.hidden && !p.deleted && !p.removed && sourceFor(p.path))
+    .map(p => ({...p, label:p.title || s.name}))).sort((a,b)=>a.star-b.star);
+  if (lightbox.classList.contains('open')) closeLightbox();
+  const grid = document.querySelector('.samples .art-grid');
+  const template = grid.querySelector('article');
+  featuredImages.length = 0;
+  grid.replaceChildren();
+  for (const item of featured) {
+    const card = template.cloneNode(true);
+    const img = card.querySelector('img');
+    img.src = sourceFor(item.path);
+    img.alt = item.label;
+    card.querySelector('p').textContent = item.label;
+    img.addEventListener('click',()=>openLightbox(featuredImages.indexOf(img)));
+    featuredImages.push(img);
+    grid.append(card);
+  }
+  if (!featured.length) grid.textContent = 'No featured artwork yet.';
+}
+if (document.querySelector('#featured-lightbox')) renderFeatured().catch(console.warn);
