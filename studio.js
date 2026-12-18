@@ -927,12 +927,31 @@ document.ondrop = (e) => {
     reorder(drag, target);
   }
 };
-el("login").onsubmit = async (e) => {
-  e.preventDefault();
+document.addEventListener("studio-signed-out", () => {
+  if (modal.open) modal.close();
+  el("app").hidden = true;
+  el("login").hidden = false;
+  el("grid").replaceChildren();
+  el("nav").replaceChildren();
+  selected.clear();
+  selecting = false;
+  lock(false);
+});
+window.addEventListener("pageshow", e => {
+  if (e.persisted) location.reload();
+});
+async function enterStudio(restore) {
   el("signin").disabled = true;
-  el("status").textContent = "Signing in...";
+  el("status").textContent = restore ? "Checking session..." : "Signing in...";
   try {
-    await drewGallery.signIn(el("email").value.trim(), el("password").value);
+    if (restore) {
+      if (!(await drewGallery.restore())) {
+        el("status").textContent = "";
+        return;
+      }
+    } else {
+      await drewGallery.signIn(el("email").value.trim(), el("password").value, el("remember").checked);
+    }
     el("status").textContent = "Loading collections...";
     await loadLibrary();
     el("login").hidden = true;
@@ -940,10 +959,14 @@ el("login").onsubmit = async (e) => {
     go("all");
   } catch (error) {
     el("status").textContent = error.message;
-    await drewGallery.signOut().catch(() => {});
   } finally {
     el("password").value = "";
     el("signin").disabled = false;
   }
+}
+el("login").onsubmit = (e) => {
+  e.preventDefault();
+  enterStudio(false);
 };
 switchTheme(theme);
+enterStudio(true);

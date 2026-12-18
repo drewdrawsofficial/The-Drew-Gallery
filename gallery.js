@@ -21,13 +21,43 @@ const drewGallery = (() => {
   const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && key.startsWith('sb_publishable_');
   const bucket = 'drew-gallery';
   const storage = '/storage/v1/object/';
-  let token;
+  const sessionKey = 'drew-studio-session';
+  let auth;
+  let store;
+  function client(storage) {
+    store = storage;
+    if (!auth) {
+      // Only Studio initializes auth. Public gallery pages stay anonymous.
+      auth = new StudioAuth.AuthClient({
+        url: url + '/auth/v1',
+        headers: { apikey: key },
+        storageKey: sessionKey,
+        storage: {
+          getItem: k => store.getItem(k),
+          setItem: (k, v) => store.setItem(k, v),
+          removeItem: k => store.removeItem(k)
+        },
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      });
+      auth.onAuthStateChange(event => {
+        if (event === 'SIGNED_OUT' && !store.getItem(sessionKey))
+          document.dispatchEvent(new Event('studio-signed-out'));
+      });
+    }
+    return auth;
+  }
 
   async function request(path, body, method = 'POST') {
     const headers = { apikey: key, 'Content-Type': body instanceof Blob ? body.type : 'application/json' };
     if (path === '/rest/v1/gallery_layouts') headers.Prefer = 'resolution=merge-duplicates,return=minimal';
     if (method === 'PATCH') headers.Prefer = 'return=representation';
-    if (token) headers.Authorization = 'Bearer ' + token;
+    if (auth) {
+      const {data, error} = await auth.getSession();
+      if (error || !data.session) throw Error('Please sign in again.');
+      headers.Authorization = 'Bearer ' + data.session.access_token;
+    }
     const response = await fetch(url + path, {
       method, headers, cache: 'no-store', body: body instanceof Blob ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(60000)
@@ -36,7 +66,6 @@ const drewGallery = (() => {
       if (response.status === 401) throw Error('Please sign in again.');
       if (response.status === 403) throw Error('Editor access required.');
       if (response.status === 429) throw Error('Too many requests. Please try again later.');
-      if (path.startsWith('/auth/v1/token')) throw Error('Check your email and password.');
       throw Error('Gallery request failed (' + response.status + ').');
     }
     const data = await response.text();
@@ -45,22 +74,37 @@ const drewGallery = (() => {
 
   async function signOut() {
     try {
-      if (token) await request('/auth/v1/logout?scope=local');
+      if (auth) await auth.signOut({scope: 'local'});
     } finally {
-      token = null;
+      store?.removeItem(sessionKey);
+      document.dispatchEvent(new Event('studio-signed-out'));
     }
   }
 
-  async function signIn(email, password) {
-    const result = await request('/auth/v1/token?grant_type=password', { email, password });
-    token = result.access_token;
-    try {
-      if (await request('/rest/v1/rpc/is_gallery_editor', {}) !== true)
-        throw Error('This account is not a gallery editor.');
-    } catch (error) {
+  async function verifyEditor() {
+    // Stored session data alone never grants access.
+    if (await request('/rest/v1/rpc/is_gallery_editor', {}) !== true) {
       await signOut().catch(() => {});
-      throw error;
+      throw Error('This account is not a gallery editor.');
     }
+    return true;
+  }
+
+  async function signIn(email, password, remember) {
+    const storage = remember ? localStorage : sessionStorage;
+    const {error} = await client(storage).signInWithPassword({email, password});
+    if (error) throw error;
+    (remember ? sessionStorage : localStorage).removeItem(sessionKey);
+    return verifyEditor();
+  }
+
+  async function restore() {
+    const storage = sessionStorage.getItem(sessionKey) ? sessionStorage : localStorage;
+    if (!storage.getItem(sessionKey)) return false;
+    const {data, error} = await client(storage).getSession();
+    if (error) throw error;
+    if (!data.session) return false;
+    return verifyEditor();
   }
 
   async function list(category) {
@@ -115,7 +159,7 @@ const drewGallery = (() => {
       ...(includeTitles ? {titles: Object.fromEntries(photos.filter(p => p.title).map(p => [p.path, p.title]))} : {}),
       category, sequence: photos.map(p => p.path), hidden: photos.filter(p => p.hidden).map(p => p.path)
     }),
-    configured, signIn, signOut, list,
+    configured, signIn, signOut, restore, list,
     publish: (category, blob) => request(storage + bucket + '/' + category + '/' + crypto.randomUUID() + (blob.type === 'image/jpeg' ? '.jpg' : '.webp'), blob),
     remove: path => request(storage + bucket, { prefixes: [path] }, 'DELETE')
   };
