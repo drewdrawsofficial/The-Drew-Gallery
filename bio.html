@@ -1,17 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Bio | The Drew Gallery</title>
     <meta name="description" content="Artist bio for The Drew Gallery." />
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
-    <link rel="stylesheet" href="styles.css" />
-    <script>
-      if (localStorage.getItem('drewGalleryTheme') === 'dark') {
-        document.documentElement.classList.add('dark-mode');
-      }
-    </script>
+    <link rel="stylesheet" href="styles.css?v=secure1" />
+    <script src="appearance.js"></script>
     <script src="theme-toggle.js" defer></script>
   </head>
   <body>
@@ -45,7 +43,7 @@
     </main>
 
     <footer class="site-footer">
-      <p>The Drew Gallery <a href="studio.html" style="font-size: .8rem; color: var(--muted)">Studio</a></p>
+      <p>The Drew Gallery <a href="studio.html" class="studio-link">Studio</a></p>
       <div class="footer-actions">
         <a href="contact.html">Contact Drew</a>
       </div>

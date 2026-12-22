@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Artist Studio | The Drew Gallery</title>
     <link rel="icon" href="assets/icon.jpg" />
-    <link rel="stylesheet" href="studio.css?v=session1" />
+    <link rel="stylesheet" href="studio.css?v=secure1" />
   </head>
   <body>
     <form id="login" method="post">
@@ -89,7 +91,7 @@
     </div>
     <script src="lucide.min.js"></script>
     <script src="studio-auth.js"></script>
-    <script src="gallery.js?v=session1"></script>
-    <script src="studio.js?v=session1"></script>
+    <script src="gallery.js?v=secure1"></script>
+    <script src="studio.js?v=secure1"></script>
   </body>
 </html>

@@ -109,7 +109,7 @@ const drewGallery = (() => {
 
   async function list(category) {
     const photos = [];
-    for (let offset = 0; ; offset += 100) {
+    for (let offset = 0; offset < 5000; offset += 100) {
       const rows = await request(storage + 'list/' + bucket, {
         prefix: category + '/', limit: 100, offset,
         sortBy: { column: 'created_at', order: 'desc' }
@@ -121,10 +121,22 @@ const drewGallery = (() => {
       }
       if (rows.length < 100) return photos;
     }
+    throw Error('Collection limit reached. Contact the gallery owner.');
   }
 
   const catalogPath = '/rest/v1/gallery_catalog?id=eq.1';
   async function catalog() {
+    if (!auth) {
+      // After the migration, anonymous readers can only see the published projection.
+      try {
+        const published = await request('/rest/v1/rpc/published_gallery', {});
+        if (!Array.isArray(published?.sections)) throw Error('Invalid gallery response');
+        return published;
+      } catch (error) {
+        // Older installations have no projection function.
+        if (error.message !== 'Gallery request failed (404).') throw error;
+      }
+    }
     const [row] = await request(catalogPath, undefined, 'GET');
     if (!row) throw Error('Category setup incomplete.');
     return row;
@@ -187,13 +199,25 @@ async function originalsFor(category, root) {
 // Keep the hand-curated HTML when the backend is unavailable.
 async function loadPublishedPhotos(category, sections) {
   const grid = document.querySelector('.gallery-grid');
-  const originals = await originalsFor(category, document);
+  const originals = Array.from(grid.querySelectorAll('img'),image=>({
+    image, path:decodeURIComponent(image.getAttribute('src')),src:image.getAttribute('src')
+  }));
   let photos = originals;
-  if (drewGallery.configured) {
+  if (drewGallery.configured && !sections?.find(s=>s.id===category)?.items) {
     try { photos = await drewGallery.collection(category, originals); }
     catch (error) { console.warn('Studio unavailable', error); }
   }
-  if (sections) photos = publishedCollection(photos, category, sections);
+  if (sections) {
+    const saved = sections.find(s=>s.id===category)?.items;
+    if (saved) {
+      const originalsByPath = new Map(originals.map(p=>[p.path,p]));
+      photos = saved.flatMap(item=>{
+        const src = sourceFor(item.path);
+        if (!src || item.deleted || item.removed) return [];
+        return [{...originalsByPath.get(item.path), ...item, src}];
+      });
+    }
+  }
   const current = galleryImages[activeIndex];
   const cards = [];
   const images = [];
@@ -207,17 +231,16 @@ async function loadPublishedPhotos(category, sections) {
       image.loading = 'lazy';
       image.draggable = false;
       image.src = photo.src;
-      image.addEventListener('click', () => openLightbox(galleryImages.indexOf(image)));
-      image.addEventListener('contextmenu', event => event.preventDefault());
       card.append(image);
     }
     image.dataset.title = photo.title || '';
-    if (photo.title) image.alt = photo.title;
+    if (photo.alt || photo.title) image.alt = photo.alt || photo.title;
     images.push(image);
     cards.push(card);
   }
   galleryImages.splice(0, galleryImages.length, ...images);
   grid.replaceChildren(...cards);
+  images.forEach(bindArtwork);
   if (!images.length) grid.textContent = 'No artwork yet.';
   if (lightbox.classList.contains('open')) {
     activeIndex = images.indexOf(current);
@@ -235,19 +258,6 @@ function sourceFor(path) {
   if (path.startsWith('assets/')) return path.split('/').map(encodeURIComponent).join('/');
   if (!/^[a-z0-9-]+\/[a-z0-9-]+\.(webp|jpg)$/.test(path)) return '';
   return galleryProject.url + '/storage/v1/object/public/drew-gallery/' + path;
-}
-
-function publishedCollection(photos, id, sections) {
-  const section = sections.find(s => s.id === id);
-  if (!section?.items) return photos;
-  const byPath = new Map(photos.map(p => [p.path, p]));
-  const assigned = new Set(sections.flatMap(s => (s.items || []).map(item => item.path)));
-  const existing = section.items.flatMap(item => {
-    const src = sourceFor(item.path);
-    if (!src || item.deleted || item.removed) return [];
-    return [{...(byPath.get(item.path) || {src}), ...item, src}];
-  });
-  return [...photos.filter(p => !assigned.has(p.path)), ...existing];
 }
 
 async function renderPortfolio() {
@@ -289,10 +299,15 @@ async function renderSection(id) {
   const grid = document.querySelector('.gallery-grid');
   const data = await drewGallery.catalog().catch(() => null);
   const section = data?.sections.find(item => item.id === id);
-  if (section?.deleted) {
+  if (section?.deleted || (data && !section)) {
     if (lightbox.classList.contains('open')) closeLightbox();
     galleryImages.length = 0;
     grid.textContent = 'This category is no longer available.';
+    return;
+  }
+  if (!data) {
+    grid.textContent = 'Gallery temporarily unavailable. Please reload.';
+    galleryImages.length = 0;
     return;
   }
   if (!custom) loadPublishedPhotos(id,data?.sections).catch(console.warn);
@@ -330,12 +345,12 @@ async function renderFeatured() {
     const card = template.cloneNode(true);
     const img = card.querySelector('img');
     img.src = sourceFor(item.path);
-    img.alt = item.label;
+    img.alt = item.alt || item.label;
     card.querySelector('p').textContent = item.label;
-    img.addEventListener('click',()=>openLightbox(featuredImages.indexOf(img)));
     featuredImages.push(img);
     grid.append(card);
   }
+  featuredImages.forEach(bindArtwork);
   if (!featured.length) grid.textContent = 'No featured artwork yet.';
 }
 if (document.querySelector('#featured-lightbox')) renderFeatured().catch(console.warn);

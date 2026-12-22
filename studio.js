@@ -81,6 +81,7 @@ function sections() {
       .map((p) => ({
         path: p.path,
         title: p.name,
+        alt: p.alt || "",
         hidden: !!p.hidden,
         star: p.star || 0,
         deleted: p.deleted || false,
@@ -175,6 +176,9 @@ function upload(files, col) {
   if (batch.length !== files.length)
     return notify("Choose JPEG, PNG or WebP images.");
   if (!batch.length) return;
+  if (batch.length > 20 || batch.some(file => file.size > 25000000) ||
+      batch.reduce((sum, file) => sum + file.size, 0) > 100000000)
+    return notify("Choose up to 20 images, 25 MB each and 100 MB total.");
   if (col === undefined && !group(current))
     return choose("Upload to collection", (id) => upload(batch, id));
   const target = group(col ?? current);
@@ -203,6 +207,7 @@ function upload(files, col) {
       } finally {
         try {
           await loadLibrary();
+          if (done) catalog = await drewGallery.updateCatalog(catalog, sections());
           sort = "Curated";
           go(
             groups.find((g) => g.key === target.key && !g.deleted)?.id ?? "all",
@@ -490,7 +495,7 @@ function draw() {
               '<img draggable="false" loading="lazy" src="' +
                 esc(p.src) +
                 '" alt="' +
-                esc(p.name) +
+                esc(p.alt || p.name || group(p.col).name + " artwork") +
                 '">' +
                 (selecting || p.hidden || p.star
                   ? "<b>" +
@@ -601,7 +606,7 @@ function show(id) {
   modal.innerHTML =
     '<img src="' +
     esc(p.src) +
-    '" alt=""><div class="end">' +
+    '" alt="' + esc(p.alt || p.name || group(p.col).name) + '"><div class="end">' +
     button("prev", "", "chevron-left", "", "Previous") +
     '<span class="clip">' +
     esc(p.name || "Untitled") +
@@ -822,6 +827,7 @@ document.onclick = (e) => {
           : [
               ["open", "Preview", "expand"],
               ["rename", "Rename", "pencil"],
+              ["describe", "Image description", "accessibility"],
               ...(group(current)
                 ? [
                     ["earlier", "Move earlier", "arrow-left"],
@@ -844,6 +850,13 @@ document.onclick = (e) => {
       reorder(p, list[list.indexOf(p) + (a === "earlier" ? -1 : 1)]);
       break;
     }
+    case "describe":
+      dialog("Image description", '<textarea aria-label="Image description" rows="5" maxlength="500">' +
+        esc(p.alt || "") + "</textarea>", "Save", () => {
+          const description = modal.querySelector("textarea").value.trim();
+          save(() => {p.alt = description;});
+        });
+      break;
     case "rename":
       edit("Rename artwork", p.name, (name) =>
         save(() => {

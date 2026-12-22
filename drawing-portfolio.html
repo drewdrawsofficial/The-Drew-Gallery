@@ -1,19 +1,18 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Drawing Portfolio | The Drew Gallery</title>
     <meta name="description" content="Drawing Portfolio portfolio page for The Drew Gallery." />
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
-    <link rel="stylesheet" href="styles.css" />
-    <script>
-      if (localStorage.getItem('drewGalleryTheme') === 'dark') {
-        document.documentElement.classList.add('dark-mode');
-      }
-    </script>
+    <link rel="stylesheet" href="styles.css?v=secure1" />
+    <script src="appearance.js"></script>
     <script src="theme-toggle.js" defer></script>
-    <script src="gallery.js?v=studio3" defer data-category="drawing-portfolio"></script>
+    <script src="lightbox.js" defer></script>
+    <script src="gallery.js?v=secure1" defer data-category="drawing-portfolio"></script>
   </head>
   <body class="lightbox-enabled">
     <header class="site-header">
@@ -124,55 +123,7 @@
       <button class="lightbox-arrow lightbox-next" type="button" aria-label="Next image">&gt;</button>
     </div>
 
-    <script>
-      const galleryImages = Array.from(document.querySelectorAll('.gallery-card img'));
-      const lightbox = document.querySelector('#gallery-lightbox');
-      const lightboxImage = lightbox.querySelector('img');
-      const closeButton = lightbox.querySelector('.lightbox-close');
-      const previousButton = lightbox.querySelector('.lightbox-prev');
-      const nextButton = lightbox.querySelector('.lightbox-next');
-      let activeIndex = 0;
-
-      function showImage(index) {
-        activeIndex = (index + galleryImages.length) % galleryImages.length;
-        const image = galleryImages[activeIndex];
-        lightboxImage.src = image.src;
-        lightboxImage.alt = image.alt;
-        lightbox.querySelector('.art-title').textContent = image.dataset.title || '';
-      }
-
-      function openLightbox(index) {
-        showImage(index);
-        lightbox.classList.add('open');
-        lightbox.setAttribute('aria-hidden', 'false');
-        closeButton.focus();
-      }
-
-      function closeLightbox() {
-        lightbox.classList.remove('open');
-        lightbox.setAttribute('aria-hidden', 'true');
-        lightboxImage.src = '';
-      }
-
-      galleryImages.forEach((image) => {
-        image.addEventListener('click', () => openLightbox(galleryImages.indexOf(image)));
-        image.addEventListener('contextmenu', (event) => event.preventDefault());
-        image.addEventListener('dragstart', (event) => event.preventDefault());
-      });
-
-      closeButton.addEventListener('click', closeLightbox);
-      previousButton.addEventListener('click', () => showImage(activeIndex - 1));
-      nextButton.addEventListener('click', () => showImage(activeIndex + 1));
-      lightbox.addEventListener('click', (event) => {
-        if (event.target === lightbox) closeLightbox();
-      });
-      document.addEventListener('keydown', (event) => {
-        if (!lightbox.classList.contains('open')) return;
-        if (event.key === 'Escape') closeLightbox();
-        if (event.key === 'ArrowLeft') showImage(activeIndex - 1);
-        if (event.key === 'ArrowRight') showImage(activeIndex + 1);
-      });
-    </script>
+    
 
   </body>
 </html>

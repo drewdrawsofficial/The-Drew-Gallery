@@ -847,3 +847,7 @@ html.dark-mode .theme-toggle {
   overflow-wrap: anywhere;
 }
 .art-title:empty { display: none; }
+
+.studio-link { font-size: .8rem; color: var(--muted); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+img[role="button"]:focus-visible { outline: 4px solid #0674db; outline-offset: -5px; }
