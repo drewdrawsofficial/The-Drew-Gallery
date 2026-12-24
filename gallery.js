@@ -231,7 +231,7 @@ const drewGallery = (() => {
     });
     if (!response.ok) {
       if (response.status === 401) throw Error('Please sign in again.');
-      if (response.status === 403) throw Error('Editor access required.');
+      if (response.status === 403) throw Error('Only Drew can access Artist Studio.');
       if (response.status === 429) throw Error('Too many requests. Please try again later.');
       throw Error('Gallery request failed (' + response.status + ').');
     }
@@ -254,7 +254,7 @@ const drewGallery = (() => {
     // Stored session data alone never grants access.
     if (await request('/rest/v1/rpc/is_gallery_editor', {}) !== true) {
       await signOut().catch(() => {});
-      throw Error('This account is not a gallery editor.');
+      throw Error('Only Drew can access Artist Studio.');
     }
     return true;
   }
@@ -313,7 +313,7 @@ const drewGallery = (() => {
   async function updateCatalog(current, sections) {
     const [saved] = await request(catalogPath + '&revision=eq.' + current.revision,
       { sections, revision: current.revision + 1 }, 'PATCH');
-    if (!saved) throw Error('Another editor changed the categories. Reload Studio and try again.');
+    if (!saved) throw Error('The categories changed in another session. Reload Studio and try again.');
     return saved;
   }
 

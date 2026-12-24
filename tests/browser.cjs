@@ -97,7 +97,7 @@ const fs=require('fs'),assert=require('assert');
  await p.waitForSelector('#signin:enabled')
  assert(await q.evaluate(k=>!localStorage[k],key))
  await login(true);await p.waitForSelector('article')
- editor=false;await p.reload();await p.waitForSelector('text=not a gallery editor')
+ editor=false;await p.reload();await p.waitForSelector('text=Only Drew can access Artist Studio.')
  await p.waitForFunction(k=>!localStorage[k],key)
  await p.waitForTimeout(350)
  console.log('auth passed')

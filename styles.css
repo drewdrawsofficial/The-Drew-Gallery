@@ -600,6 +600,7 @@ html.dark-mode .art-card img {
 }
 
 .contact-card {
+  container-type: inline-size;
   background: var(--white);
   border: 1px solid rgba(32, 27, 22, 0.12);
   border-radius: 8px;
@@ -625,6 +626,20 @@ html.dark-mode .art-card img {
   font-weight: 800;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+[data-contact-email] {
+  font-size: clamp(.875rem, 6cqi, 1.125rem);
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+@media (min-width: 861px) and (max-width: 1000px), (max-width: 360px) {
+  .contact-card { padding-inline: 16px; }
+}
+
+@container (max-width: 235px) {
+  [data-contact-email] { font-weight: 600; }
 }
 
 .resume-card .button {
