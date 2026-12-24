@@ -4,7 +4,7 @@ function phoneHref(phone) {
 
       async function loadContactContent() {
         try {
-          const response = await fetch('content/contact.json', { cache: 'no-store' });
+          const response = await fetch('content/contact.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
           if (!response.ok) return;
 
           const data = await response.json();
@@ -14,7 +14,7 @@ function phoneHref(phone) {
           });
 
           const email = document.querySelector('[data-contact-email]');
-          if (email && data.email) {
+          if (email && /^[^\s?&#@]+@[^\s?&#@]+$/.test(data.email)) {
             email.textContent = data.email;
             email.href = `mailto:${data.email}`;
           }

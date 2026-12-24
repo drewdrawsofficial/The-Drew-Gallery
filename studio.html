@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
-    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Artist Studio | The Drew Gallery</title>
     <link rel="icon" href="assets/icon.jpg" />
-    <link rel="stylesheet" href="studio.css?v=secure1" />
+    <link rel="stylesheet" href="studio.css?v=safe2" />
   </head>
   <body>
-    <form id="login" method="post">
+    <main id="signin-area"><form id="login" method="post">
       <img src="assets/icon.jpg" alt="" />
       <h1>Artist Studio</h1>
       <p>The Drew Gallery</p>
@@ -27,10 +27,10 @@
       /></label>
       <label class="remember"><input type="checkbox" id="remember" />Remember me on this device</label>
       <button class="primary" id="signin">Sign in</button>
-      <p role="status" id="status"></p>
+      <p role="status" aria-atomic="true" id="status"></p>
       <a href="bio.html">Back to Bio</a>
-    </form>
-    <div id="app" hidden>
+    </form><nav class="policies" aria-label="Site information"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a><a href="terms.html">Terms</a></nav></main>
+    <div id="app" hidden><a class="skip" href="#main">Skip to artwork</a>
       <div id="shade"></div>
       <aside>
         <header>
@@ -48,9 +48,9 @@
           </button>
         </footer>
       </aside>
-      <main>
+      <main id="main" tabindex="-1">
         <div class="bar">
-          <button class="mobile" data-act="drawer" title="Collections">
+          <button class="mobile" data-act="drawer" title="Collections" aria-label="Collections" aria-expanded="false" aria-controls="nav">
             <i data-lucide="panel-left"></i>
           </button>
           <label class="search"
@@ -67,7 +67,7 @@
           <div class="title">
             <div>
               <h1 id="heading"></h1>
-              <small id="count"></small>
+              <small role="status" id="count"></small>
             </div>
             <div id="actions"></div>
           </div>
@@ -79,7 +79,7 @@
         </section>
       </main>
       <div id="menu" hidden></div>
-      <dialog id="modal"></dialog>
+      <dialog aria-label="Studio" id="modal"></dialog>
       <input
         type="file"
         multiple
@@ -91,7 +91,7 @@
     </div>
     <script src="lucide.min.js"></script>
     <script src="studio-auth.js"></script>
-    <script src="gallery.js?v=secure1"></script>
-    <script src="studio.js?v=secure1"></script>
+    <script src="gallery.js?v=safe2"></script>
+    <script src="studio.js?v=safe2"></script>
   </body>
 </html>

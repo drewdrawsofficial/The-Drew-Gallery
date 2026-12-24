@@ -35,7 +35,7 @@ async function loadLibrary() {
     data.sections.map(async (section) => {
       let originals = [];
       if (Object.hasOwn(galleryCategories, section.id)) {
-        const page = await fetch(sectionURL(section.id), { cache: "no-store" });
+        const page = await fetch(sectionURL(section.id), { signal: AbortSignal.timeout(15000) });
         if (!page.ok) throw Error("Unable to load " + section.name);
         const template = document.createElement("template");
         template.innerHTML = await page.text();
@@ -91,7 +91,7 @@ function sections() {
 }
 function lock(value) {
   busy = value;
-  document.querySelector("main").inert = value;
+  el("main").inert = value || document.body.classList.contains("drawer");
   document.querySelector("aside").inert = value;
 }
 async function save(change) {
@@ -139,6 +139,20 @@ function whenDeleted(date) {
     ? "Deleted " + new Date(date).toLocaleDateString()
     : "Recently deleted";
 }
+async function inspectUpload(file) {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const starts = (...values) => values.every((value,i) => bytes[i] === value);
+  const type = starts(255,216,255) ? "image/jpeg" :
+    starts(137,80,78,71,13,10,26,10) ? "image/png" :
+    starts(82,73,70,70) && String.fromCharCode(...bytes.slice(8)) === "WEBP" ? "image/webp" : "";
+  if (!type || file.type !== type) throw Error("File contents do not match a supported image format.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (Math.max(bitmap.width,bitmap.height)>12000 || bitmap.width*bitmap.height>50000000)
+      throw Error("Choose images up to 50 megapixels and 12,000 pixels per side.");
+  } finally { bitmap.close(); }
+}
+
 async function resize(file) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -168,7 +182,7 @@ async function resize(file) {
   return blob;
 }
 
-function upload(files, col) {
+async function upload(files, col) {
   if (busy || modal.open) return;
   const batch = Array.from(files).filter((f) =>
     ["image/jpeg", "image/png", "image/webp"].includes(f.type),
@@ -183,6 +197,13 @@ function upload(files, col) {
     return choose("Upload to collection", (id) => upload(batch, id));
   const target = group(col ?? current);
   if (!target || target.deleted) return;
+  lock(true);
+  try {
+    for (const file of batch) await inspectUpload(file);
+  } catch (error) {
+    return notify(error.message || "Image could not be read.");
+  } finally {lock(false);}
+  if (el("app").hidden) return;
   const urls = batch.map((f) => URL.createObjectURL(f));
   dialog(
     "Upload to " + target.name,
@@ -280,7 +301,7 @@ function clearTrash(p) {
 let current = "all",
   sort = "Curated",
   view = "grid",
-  theme = localStorage.getItem("drewStudioTheme") || "Light",
+  theme = (()=>{try{return localStorage.getItem("drewStudioTheme")}catch{return null}})() || "Light",
   selected = new Set(),
   selecting = false,
   shown = [],
@@ -321,7 +342,7 @@ function notify(text) {
 }
 function switchTheme(t) {
   theme = t;
-  localStorage.setItem("drewStudioTheme", t);
+  try { localStorage.setItem("drewStudioTheme", t); } catch {}
   document.body.dataset.theme = t;
   el("themes").innerHTML = themes
     .map(([key, i, name]) =>
@@ -357,6 +378,7 @@ function row(key, name, i, src) {
   );
 }
 function draw() {
+  const restoreAction = document.activeElement?.dataset.act;
   el("nav").innerHTML =
     paths
       .slice(0, 3)
@@ -495,7 +517,7 @@ function draw() {
               '<img draggable="false" loading="lazy" src="' +
                 esc(p.src) +
                 '" alt="' +
-                esc(p.alt || p.name || group(p.col).name + " artwork") +
+                esc(p.alt || originalAlt[p.path] || p.name || group(p.col).name + " artwork") +
                 '">' +
                 (selecting || p.hidden || p.star
                   ? "<b>" +
@@ -536,13 +558,14 @@ function draw() {
           : "No artwork yet") +
       "</div>";
   paint();
+  if (restoreAction) document.querySelector('[data-act="'+CSS.escape(restoreAction)+'"]')?.focus({preventScroll:true});
 }
 function go(key) {
   current = key;
   el("search").value = "";
   selected.clear();
   selecting = false;
-  document.body.classList.remove("drawer");
+  if(document.body.classList.contains("drawer")) drawer(false);
   draw();
   scrollTo(0, 0);
 }
@@ -561,6 +584,8 @@ function pop(anchor, options) {
     .join("");
   menu.hidden = false;
   paint();
+  lastAnchor = anchor;
+  menu.querySelector('button')?.focus({preventScroll:true});
   const r = anchor.getBoundingClientRect();
   menu.style.left =
     Math.max(6, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px";
@@ -571,6 +596,7 @@ function pop(anchor, options) {
 function dialog(title, content, ok, fn) {
   callback = fn;
   modal.className = "";
+  modal.setAttribute("aria-label",title);
   modal.innerHTML =
     "<h2>" +
     esc(title) +
@@ -603,10 +629,11 @@ function show(id) {
   preview = id;
   const p = pick(id);
   modal.className = "preview";
+  modal.setAttribute("aria-label",p.name || "Artwork preview");
   modal.innerHTML =
     '<img src="' +
     esc(p.src) +
-    '" alt="' + esc(p.alt || p.name || group(p.col).name) + '"><div class="end">' +
+    '" alt="' + esc(p.alt || originalAlt[p.path] || p.name || group(p.col).name) + '"><div class="end">' +
     button("prev", "", "chevron-left", "", "Previous") +
     '<span class="clip">' +
     esc(p.name || "Untitled") +
@@ -644,12 +671,30 @@ el("search").oninput = () => {
   selected.clear();
   draw();
 };
-el("shade").onclick = () => document.body.classList.remove("drawer");
+let lastAnchor;
+function drawer(open) {
+  const button=document.querySelector('[data-act="drawer"]');
+  document.body.classList.toggle("drawer",open);
+  el("main").inert = open || busy;
+  button.setAttribute("aria-expanded",String(open));
+  if (open) el("nav").querySelector("button")?.focus();
+  else button.focus();
+}
+el("shade").onclick = () => drawer(false);
+matchMedia("(max-width:940px)").addEventListener("change",()=>drawer(false));
 document.onkeydown = (e) => {
-  if (e.key === "Escape") {
-    menu.hidden = true;
-    document.body.classList.remove("drawer");
+  if (!modal.open && !menu.hidden && e.key === "Escape") {
+    menu.hidden=true;
+    lastAnchor?.focus();
+    return;
   }
+  if (!modal.open && !menu.hidden && ["ArrowDown","ArrowUp"].includes(e.key)) {
+    e.preventDefault();
+    const buttons=Array.from(menu.querySelectorAll("button"));
+    buttons[(buttons.indexOf(document.activeElement)+(e.key==="ArrowUp"?-1:1)+buttons.length)%buttons.length].focus();
+    return;
+  }
+  if (!modal.open && e.key==="Escape" && document.body.classList.contains("drawer")) drawer(false);
   if (!modal.open) return;
   if (e.key === "Enter" && e.target.matches("input"))
     modal.querySelector("[data-act=ok]").click();
@@ -666,6 +711,7 @@ document.onkeydown = (e) => {
 document.onclick = (e) => {
   const b = e.target.closest("[data-act]");
   if (busy && b?.dataset.act !== "ok") return;
+  if (!menu.hidden && menu.contains(b)) lastAnchor?.focus();
   menu.hidden = true;
   if (!b) return;
   const [a, v] = b.dataset.act.split(":"),
@@ -674,7 +720,7 @@ document.onclick = (e) => {
     g = group(id);
   switch (a) {
     case "drawer":
-      document.body.classList.toggle("drawer");
+      drawer(!document.body.classList.contains("drawer"));
       break;
     case "theme":
       switchTheme(v);
@@ -942,8 +988,13 @@ document.ondrop = (e) => {
 };
 document.addEventListener("studio-signed-out", () => {
   if (modal.open) modal.close();
+  document.body.classList.remove("drawer");
+  menu.hidden=true;
   el("app").hidden = true;
-  el("login").hidden = false;
+  groups=[]; art=[]; shown=[]; catalog=null; callback=null;
+  el("login").reset();
+  el("status").textContent="Signed out.";
+  el("signin-area").hidden = false;
   el("grid").replaceChildren();
   el("nav").replaceChildren();
   selected.clear();
@@ -954,6 +1005,11 @@ window.addEventListener("pageshow", e => {
   if (e.persisted) location.reload();
 });
 async function enterStudio(restore) {
+  if (window.self !== window.top) {
+    el("signin").disabled=true;
+    el("status").textContent="Open Artist Studio directly in a browser tab.";
+    return;
+  }
   el("signin").disabled = true;
   el("status").textContent = restore ? "Checking session..." : "Signing in...";
   try {
@@ -967,7 +1023,7 @@ async function enterStudio(restore) {
     }
     el("status").textContent = "Loading collections...";
     await loadLibrary();
-    el("login").hidden = true;
+    el("signin-area").hidden = true;
     el("app").hidden = false;
     go("all");
   } catch (error) {

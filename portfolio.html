@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
-    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Portfolio | The Drew Gallery</title>
     <meta name="description" content="Portfolio categories for The Drew Gallery." />
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
-    <link rel="stylesheet" href="styles.css?v=secure1" />
-    <script src="appearance.js"></script>
-    <script src="theme-toggle.js" defer></script>
-    <script src="gallery.js?v=secure1" defer></script>
+    <link rel="stylesheet" href="styles.css?v=safe2" />
+    <script src="appearance.js?v=safe2"></script>
+    <script src="theme-toggle.js?v=safe2" defer></script>
+    <script src="gallery.js?v=safe2" defer></script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="The Drew Gallery home">
         <img class="brand-mark" src="assets/icon.jpg" alt="" />
@@ -21,13 +22,13 @@
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="index.html">Home</a>
-        <a class="active" href="portfolio.html">Portfolio</a>
+        <a class="active" aria-current="page" href="portfolio.html">Portfolio</a>
         <a href="bio.html">Bio</a>
         <a href="contact.html">Contact</a>
       </nav>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <section class="page-hero">
         <p class="eyebrow">Portfolio</p>
         <h1>Portfolio categories.</h1>
@@ -114,6 +115,7 @@
     <footer class="site-footer">
       <p>The Drew Gallery</p>
       <a href="contact.html">Contact Drew</a>
+      <nav class="policies" aria-label="Site information"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a><a href="terms.html">Terms</a></nav>
     </footer>
 
   </body>

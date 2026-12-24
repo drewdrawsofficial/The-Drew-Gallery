@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
-    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Bio | The Drew Gallery</title>
     <meta name="description" content="Artist bio for The Drew Gallery." />
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
-    <link rel="stylesheet" href="styles.css?v=secure1" />
-    <script src="appearance.js"></script>
-    <script src="theme-toggle.js" defer></script>
+    <link rel="stylesheet" href="styles.css?v=safe2" />
+    <script src="appearance.js?v=safe2"></script>
+    <script src="theme-toggle.js?v=safe2" defer></script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="The Drew Gallery home">
         <img class="brand-mark" src="assets/icon.jpg" alt="" />
@@ -21,16 +22,16 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="index.html">Home</a>
         <a href="portfolio.html">Portfolio</a>
-        <a class="active" href="bio.html">Bio</a>
+        <a class="active" aria-current="page" href="bio.html">Bio</a>
         <a href="contact.html">Contact</a>
       </nav>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <section class="bio-section" aria-labelledby="bio-heading">
         <div class="bio-copy">
           <p class="section-kicker">The Drew Gallery</p>
-          <h2 id="bio-heading">Artist statement</h2>
+          <h1 id="bio-heading">Artist statement</h1>
           <!-- #EDIT HERE FOR BIO -mv_edge -->
           <p class="bio-body">
             My work is an extension of my soul. I never really feel as if my voice is heard unless its in art form. Being one of the few art kids in the city of Mount Vernon i often felt alone. Art is its own language, not everyone speaks it but its never too late to learn. May it be a drawing, painting or photo it will always feel right if it authentically me. Nothing on this sight was made for the grade alone but for me to be able to speak with no words, but images.
@@ -47,6 +48,7 @@
       <div class="footer-actions">
         <a href="contact.html">Contact Drew</a>
       </div>
+      <nav class="policies" aria-label="Site information"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a><a href="terms.html">Terms</a></nav>
     </footer>
   </body>
 </html>

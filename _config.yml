@@ -1,0 +1,22 @@
+# GitHub Pages builds the gallery with Jekyll, including uploads.json.
+exclude:
+  - admin
+  - content/bio.json
+  - content/featured-work.json
+  - setup.sql
+  - studio-categories.sql
+  - gallery-security.sql
+  - tests
+  - node_modules
+  - package.json
+  - package-lock.json
+  - README.md
+  - SECURITY.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .github
+  - .env
+  - .env.local
+  - "**/*.pem"
+  - "**/*.key"

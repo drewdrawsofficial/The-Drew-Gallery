@@ -16,6 +16,7 @@ function showImage(index) {
   const image = imagesInView[activeIndex];
   expandedImage.src = image.src;
   expandedImage.alt = image.alt;
+  lightbox.setAttribute('aria-label', image.alt + ', ' + (activeIndex+1) + ' of ' + imagesInView.length);
   const title = lightbox.querySelector('.art-title');
   if (title) title.textContent = image.dataset.title || '';
 }
@@ -26,9 +27,11 @@ function openLightbox(index) {
   lightbox.classList.add('open');
   lightbox.setAttribute('aria-hidden','false');
   closeControl.focus();
+  document.querySelectorAll('body > header, body > main, body > footer, body > .skip').forEach(el=>el.inert=true);
 }
 function closeLightbox() {
   lightbox.classList.remove('open');
+  document.querySelectorAll('body > header, body > main, body > footer, body > .skip').forEach(el=>el.inert=false);
   opener?.focus({preventScroll:true});
   lightbox.setAttribute('aria-hidden','true');
   expandedImage.removeAttribute('src');

@@ -15,7 +15,7 @@
     button.setAttribute('aria-pressed', String(isDark));
   }
 
-  applyTheme(localStorage.getItem(storageKey));
+
 
   window.addEventListener('DOMContentLoaded', () => {
     const button = document.createElement('button');
@@ -25,7 +25,7 @@
 
     button.addEventListener('click', () => {
       const nextTheme = root.classList.contains('dark-mode') ? 'light' : 'dark';
-      localStorage.setItem(storageKey, nextTheme);
+      try { localStorage.setItem(storageKey, nextTheme); } catch { /* This page only. */ }
       applyTheme(nextTheme);
       setButtonLabel(button);
     });

@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.log
+.DS_Store
+node_modules/
+_site/
+.jekyll-cache/
+vendor/
+coverage/
+playwright-report/
+test-results/

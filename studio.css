@@ -6,10 +6,10 @@
   --bg: #fff;
   --rail: #f6f6f8;
   --ink: #1d1d20;
-  --sub: #707178;
+  --sub: #575861;
   --line: #e6e6ea;
   --tint: #e0edff;
-  --accent: #086adf;
+  --accent: #0059bd;
   --on: #fff;
   --pill: #eeeef1;
   --active: #fff;
@@ -745,3 +745,18 @@ dialog .option {
 
 dialog textarea { width:100%; font:inherit; color:inherit; background:var(--rail); border:1px solid var(--line); padding:12px; border-radius:8px; resize:vertical; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.skip {position:fixed;top:8px;left:8px;z-index:9999;transform:translateY(-160%);background:var(--ink);color:var(--paper,var(--bg));padding:12px}
+.skip:focus {transform:none}
+.policies {display:flex;gap:8px 18px;flex-wrap:wrap;font-size:.9rem;line-height:2}
+:focus-visible {outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px var(--paper,var(--bg))}
+@media(prefers-reduced-motion:reduce){html,*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+#signin-area {margin:0}
+#signin-area .policies {justify-content:center;color:var(--sub)}
+#login input:not([type=checkbox]),.search,dialog input,dialog textarea {border-color:var(--sub)}
+#login input:focus-visible,.search:focus-within {border-color:var(--accent)}
+#app .bar {scroll-margin-top:0}
+button {scroll-margin-top:110px}
+#menu button:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+@media(max-width:480px){#themes button {padding:7px 3px;font-size:12px}#themes button svg {display:none}.title,.tools{flex-wrap:wrap}.caption button{min-width:30px;min-height:30px}}

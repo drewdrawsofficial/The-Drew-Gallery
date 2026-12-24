@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
-    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://shdczmkphxkysmswhetk.supabase.co; connect-src 'self' https://shdczmkphxkysmswhetk.supabase.co; form-action 'none'; frame-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>The Drew Gallery</title>
     <meta
@@ -11,27 +11,28 @@
       content="The Drew Gallery is a small portfolio of drawings, portraits, paintings, photography, and mixed-media studies."
     />
     <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
-    <link rel="stylesheet" href="styles.css?v=secure1" />
-    <script src="appearance.js"></script>
-    <script src="theme-toggle.js" defer></script>
-    <script src="lightbox.js" defer></script>
-    <script src="gallery.js?v=secure1" defer></script>
+    <link rel="stylesheet" href="styles.css?v=safe2" />
+    <script src="appearance.js?v=safe2"></script>
+    <script src="theme-toggle.js?v=safe2" defer></script>
+    <script src="lightbox.js?v=safe2" defer></script>
+    <script src="gallery.js?v=safe2" defer></script>
   </head>
   <body class="lightbox-enabled">
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="The Drew Gallery home">
         <img class="brand-mark" src="assets/icon.jpg" alt="" />
         <span>The Drew Gallery</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a class="active" href="index.html">Home</a>
+        <a class="active" aria-current="page" href="index.html">Home</a>
         <a href="portfolio.html">Portfolio</a>
         <a href="bio.html">Bio</a>
         <a href="contact.html">Contact</a>
       </nav>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">Sketches, studies, finished pieces</p>
@@ -40,15 +41,15 @@
             A personal collection of drawings, portraits, paintings, photography,
             and small visual experiments.
           </p>
-          <div class="hero-actions" aria-label="Featured actions">
+          <div class="hero-actions" role="group" aria-label="Featured actions">
             <a class="button primary" href="portfolio.html">View portfolio</a>
             <a class="button secondary" href="#samples">See samples</a>
           </div>
         </div>
-        <div class="hero-gallery" aria-label="Featured artwork samples">
-          <img src="assets/Drawing Port/drawing (1).jpg" alt="Pencil portrait study" />
-          <img src="assets/casual color/casual-color (2).JPG" alt="Overhead view of a building interior" />
-          <img src="assets/portraits/portraits (3).jpg" alt="Portrait by Drew" />
+        <div class="hero-gallery" role="group" aria-label="Featured artwork samples">
+          <img src="assets/Drawing Port/drawing (1).jpg" alt="Shaded pencil portrait with parted lips" />
+          <img src="assets/casual color/casual-color (2).JPG" alt="Overhead view into a building interior" />
+          <img src="assets/portraits/portraits (3).jpg" alt="Seated portrait beside a yellow hydrant" />
         </div>
       </section>
 
@@ -95,7 +96,7 @@
             ========================================================
           -->
           <article class="art-card">
-            <img src="assets/casual color/casual-color (3).jpg" alt="Photography sample" />
+            <img src="assets/casual color/casual-color (3).jpg" alt="Warm lights around an octagonal opening" />
             <div>
               <p>Photography</p>
             </div>
@@ -111,7 +112,7 @@
             ========================================================
           -->
           <article class="art-card">
-            <img src="assets/casual color/casual-color (12).JPG" alt="Photography sample" />
+            <img src="assets/casual color/casual-color (12).JPG" alt="Yellow flower in shadowed grass" />
             <div>
               <p>Photography</p>
             </div>
@@ -127,7 +128,7 @@
             ========================================================
           -->
           <article class="art-card">
-            <img src="assets/Paint port/painting (17).png" alt="Painting sample" />
+            <img src="assets/Paint port/painting (17).png" alt="Side profile against warm pastel colors" />
             <div>
               <p>Painting</p>
             </div>
@@ -140,10 +141,11 @@
     <footer class="site-footer">
       <p>The Drew Gallery</p>
       <a href="contact.html">Contact Drew</a>
+      <nav class="policies" aria-label="Site information"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a><a href="terms.html">Terms</a></nav>
     </footer>
 
     <div class="lightbox" id="featured-lightbox" aria-hidden="true" role="dialog" aria-label="Expanded featured work">
-      <button class="lightbox-close" type="button" aria-label="Close image">&times;</button>
+      <button class="lightbox-close" type="button" aria-label="Close image"><span aria-hidden="true">&times;</span></button>
       <button class="lightbox-arrow lightbox-prev" type="button" aria-label="Previous image">&lt;</button>
       <img src="" alt="" draggable="false" />
       <button class="lightbox-arrow lightbox-next" type="button" aria-label="Next image">&gt;</button>
